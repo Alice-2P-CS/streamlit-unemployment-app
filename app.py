@@ -2,11 +2,13 @@ import streamlit as st
 import pandas as pd
 import altair as alt
 
+#title 
 st.markdown(
     "<h1 style='text-align: center;'>How hard is it to get your first job?</h1>",
     unsafe_allow_html=True
 )
 
+#subtitle 
 st.markdown(
     "<h3 style='text-align: center;'>A European comparison</h3>",
     unsafe_allow_html=True
@@ -14,17 +16,19 @@ st.markdown(
 
 st.markdown("---")
 
+#introductory paragraph 
 st.markdown(
     """
     <div style="text-align: justify;">
-    Will your university degree ensure a smooth entry into the job market? Will you 
-    experience lower unemployment rates than the general population thanks to this 
-    hard-earned qualification? And compared to those who did not pursue higher education, 
-    will you be at an advantage, or will you face similar unemployment rates? Across Europe, 
-    the answer to these questions may strongly depend on the country you live in. Although 
-    European economies are highly integrated, national labour markets display significant 
-    differences, calling for a comparative analysis. Furthermore, your experience of entering 
-    the labour market after graduation may also vary depending on whether you are a man or a woman.
+    Will your university degree ensure you a smooth entry into the job market? Will you experience 
+    lower unemployment rates than your compatriots of all ages thanks to this hard-earned 
+    qualification? And compared to your former schoolmates who did not pursue higher education, 
+    will you be at an advantage, or will you face similar unemployment rates? Across Europe, the 
+    answer to these questions may strongly depend on the country you live in. Although European 
+    economies are indeed highly integrated, national labour markets present very contrasting 
+    situations, calling for a comparative analysis. Furthermore, your experience of entering the 
+    labour market after graduation may also vary greatly depending on whether you are a man or a 
+    woman. 
     </div>
     """,
     unsafe_allow_html=True
@@ -52,6 +56,8 @@ st.write("")
 st.write("")
 st.write("")
 
+#PART ONE 
+
 st.header("The youth disadvantage")
 
 st.write("")
@@ -63,41 +69,39 @@ st.markdown(
     most often face particularly high unemployment rates within a given country, as if 
     there were a form of “over-unemployment” associated with being young. With the notable 
     exception of Estonia, all countries considered display higher unemployment rates among 
-    recent university graduates than among the general population, with differences 
-    ranging from double to triple.
+    recent university graduates than among the general population. 
     </div>
     """,
     unsafe_allow_html=True
 )
 
-# =========================
-# DATA 1
-# =========================
+#dataset used for the first two charts 
 df12 = pd.read_csv("DV_data/cdata_overunemployment.csv")
 
+#so that countries are displayed in descending order of overall unemployment rate
 order = (
     df12[df12["segment"] == "total"]
     .sort_values("value", ascending=False)["country"]
     .tolist()
 )
 
+#to handle the exception of Estonia, where the unemployment rate among young tertiary graduates is 
+#lower than the overall unemployment rate 
 df12 = df12[
     (df12["segment"] == "total") | 
     ((df12["segment"] == "gap") & (df12["value"] > 0))
 ]
 
-# =========================
-# FIX STACK ORDER (IMPORTANT)
-# =========================
+#again, so that countries are displayed in descending order of overall unemployment rate
 df12["segment_order"] = df12["segment"].map({
     "total": 0,
     "gap": 1
 })
 
-# -------- TERTIARY --------
+#chart of the 'over-unemployment' of youth tertiary educated in 2024
 chart_grad = alt.Chart(
     df12[df12["education_type"] == "tertiary"]
-).mark_bar(tooltip=False).encode(
+).mark_bar(tooltip=False).encode( #no need of tooltip for this chart 
     
     x=alt.X("country:N", sort=order, title="Country"),
     
@@ -108,6 +112,8 @@ chart_grad = alt.Chart(
         axis=alt.Axis(grid=False)
     ),
     
+    #each of the three unemployment rates is assigned a colour, and we will stick to this 
+    #blue = overall ; red = tertiary ; orange = secondary 
     color=alt.Color(
         "segment:N",
         scale=alt.Scale(
@@ -115,8 +121,8 @@ chart_grad = alt.Chart(
             range=["#4C78A8", "#E45756"]
         ), 
         legend=alt.Legend(
-            orient="top",                 # ✅ légende au-dessus
-            direction="horizontal",       # ✅ horizontale
+            orient="top",                
+            direction="horizontal",     
             title="",
             labelLimit=0,   
             labelExpr="datum.label == 'total' ? 'Overall unemployment' : 'Additional unemployment for youth tertiary educated'"
@@ -129,6 +135,7 @@ chart_grad = alt.Chart(
 st.write("")
 st.write("")
 
+#title of the first chart 
 st.markdown(
     "<h5 style='text-align: center;'> 'Over-unemployment' among youth tertiary educated in 2024 </h5>",
     unsafe_allow_html=True
@@ -136,6 +143,7 @@ st.markdown(
 
 st.altair_chart(chart_grad, width=700, height=500)
 
+#a comment 
 st.markdown(
     """
     <div style="text-align: justify;">
@@ -147,10 +155,10 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# -------- SECONDARY --------
+#chart of the 'over-unemployment' of youth secondary educated in 2024
 chart_nongrad = alt.Chart(
     df12[df12["education_type"] == "secondary"]
-).mark_bar(tooltip=False).encode(
+).mark_bar(tooltip=False).encode( #no need of tooltip for this chart 
     
     x=alt.X("country:N", sort=order, title = "Country"),
     
@@ -168,8 +176,8 @@ chart_nongrad = alt.Chart(
             range=["#4C78A8", "#F58518"]
         ),
         legend=alt.Legend(
-            orient="top",                 # ✅ légende au-dessus
-            direction="horizontal",       # ✅ horizontale
+            orient="top",                 
+            direction="horizontal",      
             title="",
             labelLimit=0, 
             labelExpr="datum.label == 'total' ? 'Overall unemployment' : 'Additional unemployment for youth secondary educated'"
@@ -182,6 +190,7 @@ chart_nongrad = alt.Chart(
 st.write("")
 st.write("")
 
+#title of the second chart 
 st.markdown(
     "<h5 style='text-align: center;'> 'Over-unemployment' among youth secondary educated in 2024 </h5>",
     unsafe_allow_html=True
@@ -189,6 +198,7 @@ st.markdown(
 
 st.altair_chart(chart_nongrad, width=700, height=500)
 
+#a comment 
 st.markdown(
     """
     <div style="text-align: justify;">
@@ -201,30 +211,27 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# =========================
-# DATA 2 - EVOLUTION
-# =========================
-#st.subheader("Unemployment rates between 2015 and 2024")
-
 st.write("")
 
+#title of the third chart 
 st.markdown(
     "<h5 style='text-align: center;'> Unemployment rates between 2015 and 2024 </h5>",
     unsafe_allow_html=True
 )
 
+#data set used for the third chart 
 df3 = pd.read_csv("DV_data/cdata_evolutions.csv")
 
-# Selectbox Streamlit
+#drop-down menu to select a country
 selected_country = st.selectbox(
     "Select a country",
-    label_visibility="collapsed",
+    label_visibility="collapsed", #no need to specify that we can select a country twice 
     options=sorted(df3["country"].unique()),
     index=None,
-    placeholder="Choose a country"
+    placeholder="Choose a country" #it is already done there ! 
 )
 
-# Affichage conditionnel
+#the plot is only displayed if a country is selected 
 if selected_country:
     
     df_filtered = df3[df3["country"] == selected_country]
@@ -247,7 +254,7 @@ if selected_country:
                 """
             )
         ),
-        tooltip=["year", "rate", "unemployment_type"]
+        tooltip=[] #no need of a tootip for this chart 
     )
     
     st.altair_chart(chart_evo, width="stretch")
@@ -255,6 +262,7 @@ if selected_country:
 else:
     st.info("You can select a country to display the evolution of its various unemployment rates.")
 
+#a comment 
 st.markdown(
     """
     <div style="text-align: justify;">
@@ -277,6 +285,8 @@ st.write("")
 st.write("")
 st.write("")
 
+#PART TWO 
+
 st.header("How does higher education protect against unemployment?")
 
 st.write("")
@@ -297,30 +307,30 @@ st.markdown(
 
 st.write("")
 
-# =========================
-# DATA 3 - GAP
-# =========================
-#st.subheader("Gap between education levels")
-
+#dataset used for the fourth chart 
 df4 = pd.read_csv("DV_data/cdata_diploma_bonus.csv")
 
+#we switch from a long format to a wide format, it is easier to manage here 
 df_gap = df4.pivot(
     index="country",
     columns="education_type",
     values="unemployment_rate"
 ).reset_index()
 
+#we create a new variable which is the difference between the tertiary and secondary unemployment rates 
 df_gap["gap"] = df_gap["secondary"] - df_gap["tertiary"]
 
+#so that countries are displayed in descending order of this difference 
 df_gap = df_gap.sort_values("gap", ascending=False)
 
 chart_gap = alt.Chart(df_gap).mark_bar().encode(
     x=alt.X("country:N", sort=df_gap["country"].tolist(), title="Country"),
     y=alt.Y("gap:Q", title="Differences in youth unemployment rates (pp)", axis=alt.Axis(grid=False)),
     color=alt.value("#6B7280"),
-    tooltip=[]
+    tooltip=[] #no need of a tootip for this chart 
 )
 
+#title of the fourth chart 
 st.markdown(
     "<h5 style='text-align: center;'> Difference in unemployment rates between youth secondary educated and youth tertiary educated in 2024 </h5>",
     unsafe_allow_html=True
@@ -328,6 +338,7 @@ st.markdown(
 
 st.altair_chart(chart_gap, width=700, height=450)
 
+#a comment 
 st.markdown(
     """
     <div style="text-align: justify;">
@@ -344,50 +355,32 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# =========================
-# DATA 4 - SCATTER
-# =========================
-
-#st.subheader("Protection vs unemployment")
-
+#dataset used for the fifth chart 
 df5 = pd.read_csv("DV_data/cdata_scatter_diploma.csv")
 
-# Placeholder pour afficher le chart en haut
-#chart_placeholder = st.empty()
-
-# =========================
-# SELECTBOX (EN DESSOUS)
-# =========================
 st.write("")
 
+#drop-down menu to select a country
 selected_country = st.selectbox(
-    "🌍 Highlight a country",
+    "Highlight a country", #no need to specify that we can select a country twice
     label_visibility="collapsed",
     options=sorted(df5["country"].unique()),
     index=None,
-    placeholder="Choose a country"
+    placeholder="Choose a country" #it is already done here ! 
 )
 
-# =========================
-# BASE SCATTER (IDENTIQUE À TON ORIGINAL)
-# =========================
 base = alt.Chart(df5).mark_circle(size=100).encode(
     x=alt.X("unemployment_total:Q", title="Overall unemployment rate (%)"),
     y=alt.Y("protection:Q", title="Education unemployment gap (secondary – tertiary, pp)"),
-    #color=alt.Color(
-        #"unemployment_tertiary:Q",
-        #scale=alt.Scale(scheme="reds"),
-        #"title="Tertiary unemployment (%)"
-    #),
     color=alt.Color(
         "unemployment_tertiary:Q",
         scale=alt.Scale(
-            scheme="reds",
+            scheme="reds", #the points are displayed with a red gradient 
             domain=[df5["unemployment_tertiary"].min(), df5["unemployment_tertiary"].max()]
         ),
         title="Tertiary unemployment (%)"
     ),
-    tooltip=[
+    tooltip=[ #for this chart a tooltip is usefull 
         alt.Tooltip("country:N", title="Country"),
         alt.Tooltip("unemployment_total:Q", title="Overall unemployment rate (%)", format=".1f"),
         alt.Tooltip("unemployment_tertiary:Q", title="Tertiary unemployment rate (%)", format=".1f"),
@@ -395,29 +388,23 @@ base = alt.Chart(df5).mark_circle(size=100).encode(
     ]   
 )
 
-legend=alt.Legend(
-            orient="top",                 # ✅ légende au-dessus
-            direction="horizontal",       # ✅ horizontale
-            title="",
-            labelLimit=0, 
-            labelExpr="datum.label == 'total' ? 'Overall unemployment' : 'Additional unemployment for youth tertiary educated'"
-        )
-
-# =========================
-# HIGHLIGHT (UNE SEULE COUCHE EN PLUS)
-# =========================
+#if a country is selected... 
 if selected_country:
     
     highlight_data = df5[df5["country"] == selected_country]
     
+    #the selected country is highlighted on the scatter plot : its dot becomes bigger 
     highlight = alt.Chart(highlight_data).mark_circle(size=200).encode(
         x="unemployment_total:Q",
         y="protection:Q",
         color=alt.Color(
             "unemployment_tertiary:Q",
-            scale=alt.Scale(scheme="reds")
+            scale=alt.Scale(
+                scheme="reds", 
+                domain=[df5["unemployment_tertiary"].min(), df5["unemployment_tertiary"].max()]
+            )
         ),
-        tooltip=[
+        tooltip=[ #for this chart a tooltip is usefull
             alt.Tooltip("country:N", title="Country"),
             alt.Tooltip("unemployment_total:Q", title="Overall unemployment rate (%)", format=".1f"),
             alt.Tooltip("unemployment_tertiary:Q", title="Tertiary unemployment rate (%)", format=".1f"),
@@ -425,6 +412,7 @@ if selected_country:
         ]
     )
     
+    #and the name of that country is displayed 
     label = alt.Chart(highlight_data).mark_text(
         dx=12,
         dy=-12,
@@ -441,13 +429,9 @@ if selected_country:
 else:
     chart = base
 
-# =========================
-# AFFICHAGE
-# =========================
-#chart_placeholder.altair_chart(chart, width="stretch")
-
 st.write("")
 
+#title of the fifth chart 
 st.markdown(
     "<h5 style='text-align: center;'> Youth unemployment gap by education level in different contexts in 2024 </h5>",
     unsafe_allow_html=True
@@ -455,7 +439,7 @@ st.markdown(
 
 st.altair_chart(chart, width="stretch", height=400)
 
-
+#a comment 
 st.markdown(
     """
     <div style="text-align: justify;">
@@ -482,6 +466,8 @@ st.write("")
 st.write("")
 st.write("")
 
+#PART THREE
+
 st.header("Youth (un)employment through a gender lens")
 
 st.markdown(
@@ -497,48 +483,38 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# =========================
-# DATA 5 - GENDER
-# =========================
-#st.subheader("Gender differences in unemployment rates in 2024")
-
+#dataset used for the sixth chart 
 df6 = pd.read_csv("DV_data/cdata_gender.csv")
 
 st.write("")
 
+#title of the sixth chart 
 st.markdown(
     "<h5 style='text-align: center;'> Gender differences in youth unemployment rates in 2024 </h5>",
     unsafe_allow_html=True
 )
 
-# =========================
-# SELECT COUNTRY
-# =========================
+#drop-down menu to select a country
 selected_country = st.selectbox(
-    "🌍 Select a country",
+    "Select a country bis", #no need to specify that we can select a country twice 
     label_visibility="collapsed",
     options=sorted(df6["country"].unique()),
     index=None,
-    placeholder="Choose a country"
+    placeholder="Choose a country" #it is already done here ! 
 )
-
-# =========================
-# SELECT EDUCATION TYPE
-# =========================
 
 st.write("")
 
+#drop-down menu to select an education level (secondary or tertiary)
 selected_education = st.selectbox(
-    "🎓 Select education level",
-    label_visibility="collapsed",
+    "Select education level",
+    label_visibility="collapsed", #no need to specify that we can select an education level twice 
     options=sorted(df6["education_type"].unique()),
     index=None,
-    placeholder="Choose an education level"
+    placeholder="Choose an education level" #it is already done here !
 )
 
-# =========================
-# CONDITIONAL DISPLAY
-# =========================
+#the plot is only displayed if a country and an education level are selected 
 if selected_country and selected_education:
     
     df_filtered = df6[
@@ -557,14 +533,14 @@ if selected_country and selected_education:
         y=alt.Y(
             "unemployment_rate:Q",
             title="Unemployment rate (%)", 
-            axis=alt.Axis(grid=False)             # 👈 enlève les lignes
+            axis=alt.Axis(grid=False)           
         ),
         
-        color=alt.value(                          # 👈 couleur fixe dynamique
+        color=alt.value(                         
             "#E45756" if selected_education == "tertiary" else "#F58518"
         ),
         
-        tooltip=[]
+        tooltip=[] #no need of a tooltip for this chart 
         
     )
     
@@ -575,6 +551,7 @@ else:
 
 st.write("")
 
+#a comment 
 st.markdown(
     """
     <div style="text-align: justify;">
@@ -590,30 +567,21 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# =========================
-# DATA 6 - SCATTER GENDER
-# =========================
-#st.subheader("Gender protection gap")
-
+#dataset used for the seventh chart 
 df7 = pd.read_csv("DV_data/cdata_scatter_genre.csv")
 
-# =========================
-# SELECTBOX (clé unique !)
-# =========================
 st.write("")
 
+#drop-down menu to select a country
 selected_country_2 = st.selectbox(
-    "Highlight a country",
+    "Highlight a country", #no need to specify that we can select a country twice
     label_visibility="collapsed",
     options=sorted(df7["country"].unique()),
     index=None,
-    placeholder="Choose a country",
+    placeholder="Choose a country", #it is already done here ! 
     key="scatter2_country"
 )
 
-# =========================
-# SCATTER DE BASE
-# =========================
 scatter2 = alt.Chart(df7).mark_circle(size=100).encode(
     x=alt.X(
         "protection_female:Q",
@@ -629,7 +597,7 @@ scatter2 = alt.Chart(df7).mark_circle(size=100).encode(
     color=alt.Color(
         "unemployment_female_secondary:Q",
         scale=alt.Scale(
-            scheme="oranges",
+            scheme="oranges", #the points are displayed with an orange gradient 
             domain=[
                 df7["unemployment_female_secondary"].min(),
                 df7["unemployment_female_secondary"].max()
@@ -638,7 +606,7 @@ scatter2 = alt.Chart(df7).mark_circle(size=100).encode(
         title=["Female secondary", "unemployment (%)"]
     ),
     
-    tooltip=[
+    tooltip=[ #for this chart a tooltip is usefull
         alt.Tooltip("country:N", title="Country"),
         alt.Tooltip("protection_female:Q", title="Education unemployment gap (women, pp)", format=".1f"),
         alt.Tooltip("unemployment_female_secondary:Q", title="Female secondary unemployment (%)", format=".1f"),
@@ -646,20 +614,19 @@ scatter2 = alt.Chart(df7).mark_circle(size=100).encode(
     ]
 )
 
-# =========================
-# LIGNE HORIZONTALE (y=0)
-# =========================
+#The x-axis is highlighted to emphasise the distinction between countries where a university 
+#degree offers greater protection against unemployment for women and those where it offers greater 
+#protection for men 
 line = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule().encode(
     y="y:Q"
 )
 
-# =========================
-# HIGHLIGHT
-# =========================
+#if a country is selected... 
 if selected_country_2:
     
     highlight_data = df7[df7["country"] == selected_country_2]
     
+    #the selected country is highlighted on the scatter plot : its dot becomes bigger
     highlight = alt.Chart(highlight_data).mark_circle(size=200).encode(
         x="protection_female:Q",
         y="protection_gap_F_minus_H:Q",
@@ -673,7 +640,7 @@ if selected_country_2:
                 ]
             )
         ),
-        tooltip=[
+        tooltip=[ #for this chart a tooltip is usefull 
             alt.Tooltip("country:N", title="Country"),
             alt.Tooltip("protection_female:Q", title="Education unemployment gap (women, pp)", format=".1f"),
             alt.Tooltip("unemployment_female_secondary:Q", title="Female secondary unemployment (%)", format=".1f"),
@@ -681,6 +648,7 @@ if selected_country_2:
         ]
     )
     
+    #and the name of that country is displayed
     label = alt.Chart(highlight_data).mark_text(
         dx=12,
         dy=-12,
@@ -697,10 +665,7 @@ if selected_country_2:
 else:
     chart2 = scatter2 + line
 
-# =========================
-# AFFICHAGE
-# =========================
-
+#title of the seventh chart 
 st.markdown(
     "<h5 style='text-align: center;'> Gender differences on the effect of education on youth unemployment in 2024 </h5>",
     unsafe_allow_html=True
@@ -708,6 +673,7 @@ st.markdown(
 
 st.altair_chart(chart2, width="stretch", height=450)
 
+#a comment 
 st.markdown(
     """
     <div style="text-align: justify;">
@@ -732,6 +698,7 @@ st.write("")
 st.write("")
 st.write("")
 
+#last paragraph 
 st.header("At a glance")
 
 st.markdown(
@@ -749,3 +716,8 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+
+st.write("")
+st.write("")
+
+st.write("Data source : Eurostat")
